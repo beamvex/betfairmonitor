@@ -1,6 +1,6 @@
 package com.beamvex;
 
-import com.beamvex.selenium.GetPageService;
+import com.beamvex.selenium.BrowserFactoryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +12,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class Main implements CommandLineRunner {
 
     @Autowired
-    private GetPageService pageService;
+    private BrowserFactoryService pageService;
 
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
