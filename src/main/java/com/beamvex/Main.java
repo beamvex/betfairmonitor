@@ -1,7 +1,9 @@
 package com.beamvex;
 
+import com.beamvex.selenium.GetPageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -9,6 +11,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class Main implements CommandLineRunner {
 
+    @Autowired
+    private GetPageService pageService;
 
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
@@ -20,5 +24,6 @@ public class Main implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         logger.info("hellow");
+        logger.info(pageService.getPageTitle("https://www.google.com"));
     }
 }
