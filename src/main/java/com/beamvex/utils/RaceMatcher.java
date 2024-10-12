@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 public class RaceMatcher {
 
     // Regular expression pattern with groups
-    String raceTime = "(\\d{2})\\:(\\d{2})";
+    String raceTime = "(\\d{2}):(\\d{2})";
 
     // Compile the pattern
     Pattern pattern = Pattern.compile(raceTime);
