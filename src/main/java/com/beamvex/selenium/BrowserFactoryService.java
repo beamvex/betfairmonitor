@@ -17,28 +17,7 @@ public abstract class BrowserFactoryService {
     @Lookup
     public abstract BrowserComponent newBrowser();
 
-    public String getPageTitle(String url) {
 
-
-
-        // Navigate to the given URL
-        driver.get(url);
-
-        // Get the title of the webpage
-        String pageTitle = driver.getTitle();
-
-        try {
-            Thread.sleep(20000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-
-        // Close the browser
-        driver.quit();
-
-        // Return the page title as the response
-        return "Page Title: " + pageTitle;
-    }
 }
 
 

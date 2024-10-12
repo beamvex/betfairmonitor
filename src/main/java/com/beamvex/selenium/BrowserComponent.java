@@ -13,4 +13,8 @@ public class BrowserComponent {
         // Initialize ChromeDriver
         webDriver = new ChromeDriver();
     }
+
+    public WebDriver getWebDriver() {
+        return webDriver;
+    }
 }

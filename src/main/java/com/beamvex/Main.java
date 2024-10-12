@@ -1,5 +1,6 @@
 package com.beamvex;
 
+import com.beamvex.retrieve.GetPageDataService;
 import com.beamvex.selenium.BrowserFactoryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class Main implements CommandLineRunner {
 
     @Autowired
-    private BrowserFactoryService pageService;
+    private GetPageDataService pageService;
 
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
@@ -24,6 +25,6 @@ public class Main implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         logger.info("hellow");
-        logger.info(pageService.getPageTitle("https://www.google.com"));
+        logger.info(pageService.getPageTitle("https://www.betfair.com/exchange/plus/greyhound-racing/market/1.234296007"));
     }
 }
