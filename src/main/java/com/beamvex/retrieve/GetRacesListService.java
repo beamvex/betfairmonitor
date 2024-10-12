@@ -24,10 +24,10 @@ public class GetRacesListService {
     private static final Logger logger = LoggerFactory.getLogger(GetRacesListService.class);
 
     @Autowired
-    private BrowserFactoryService browserFactoryService;
+    private BrowserFactoryService browserFactoryService = null;
 
     @Autowired
-    RaceMatcher raceMatcher;
+    private RaceMatcher raceMatcher = null;
 
     public void getRaceData() {
 
@@ -43,13 +43,13 @@ public class GetRacesListService {
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("a.race-link")));
 
         // Optionally, you can wait for the document ready state to be 'complete'
-        wait.until(webDriver -> ((String) ((JavascriptExecutor) webDriver)
+        wait.until(webDriver -> ( ((JavascriptExecutor) webDriver)
                 .executeScript("return document.readyState")).equals("complete"));
 
         // Get all anchor elements
         List<WebElement> anchorElements = driver.findElements(By.tagName("a"));
 
-        logger.info("Size " + anchorElements.size());
+        logger.info("Size {}", anchorElements.size());
 
         // Print the href and text of each anchor element
         for (WebElement anchor : anchorElements) {
@@ -57,8 +57,8 @@ public class GetRacesListService {
             String linkText = anchor.getText();
             String[] matches = raceMatcher.matchRaceTime(linkText);
             if (matches != null) {
-                logger.info("Link Text: " + linkText);
-                logger.info("Href: " + href);
+                logger.info("Link Text: {}",  linkText);
+                logger.info("Href: {}" , href);
                 logger.info("--------------------");
             }
         }
