@@ -1,0 +1,70 @@
+package com.beamvex.retrieve;
+
+import com.beamvex.selenium.BrowserComponent;
+import com.beamvex.selenium.BrowserFactoryService;
+import com.beamvex.utils.RaceMatcher;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.List;
+
+@Service
+public class GetRacesListService {
+
+    // Get the SLF4J logger interface, default Logback, a SLF4J implementation
+    private static final Logger logger = LoggerFactory.getLogger(GetRacesListService.class);
+
+    @Autowired
+    private BrowserFactoryService browserFactoryService;
+
+    @Autowired
+    RaceMatcher raceMatcher;
+
+    public void getRaceData() {
+
+        BrowserComponent browser = browserFactoryService.newBrowser();
+
+        WebDriver driver = browser.getWebDriver();
+
+        // todo externalise this
+        driver.get("https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339");
+
+        // Wait for the page to fully load by waiting for the presence of a specific element
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("a.race-link")));
+
+        // Optionally, you can wait for the document ready state to be 'complete'
+        wait.until(webDriver -> ((String) ((JavascriptExecutor) webDriver)
+                .executeScript("return document.readyState")).equals("complete"));
+
+        // Get all anchor elements
+        List<WebElement> anchorElements = driver.findElements(By.tagName("a"));
+
+        logger.info("Size " + anchorElements.size());
+
+        // Print the href and text of each anchor element
+        for (WebElement anchor : anchorElements) {
+            String href = anchor.getAttribute("href");
+            String linkText = anchor.getText();
+            String[] matches = raceMatcher.matchRaceTime(linkText);
+            if (matches != null) {
+                logger.info("Link Text: " + linkText);
+                logger.info("Href: " + href);
+                logger.info("--------------------");
+            }
+        }
+
+        driver.quit();
+
+    }
+
+}
