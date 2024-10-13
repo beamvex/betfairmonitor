@@ -58,9 +58,9 @@ public class GetRacesListService {
             String[] matches = raceMatcher.matchRaceTime(linkText);
             if (matches != null) {
                 races.add(new Race(linkText, href, new Date()));
-                logger.info("Link Text: {}",  linkText);
-                logger.info("Href: {}" , href);
-                logger.info("--------------------");
+                logger.debug("Link Text: {}",  linkText);
+                logger.debug("Href: {}" , href);
+                logger.debug("--------------------");
             }
         }
 
