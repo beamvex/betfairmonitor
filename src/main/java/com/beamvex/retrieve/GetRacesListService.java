@@ -1,7 +1,7 @@
 package com.beamvex.retrieve;
 
+import com.beamvex.model.Race;
 import com.beamvex.selenium.BrowserComponent;
-import com.beamvex.selenium.BrowserFactoryService;
 import com.beamvex.utils.RaceMatcher;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -23,15 +25,13 @@ public class GetRacesListService {
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(GetRacesListService.class);
 
-    @Autowired
-    private BrowserFactoryService browserFactoryService = null;
 
     @Autowired
     private RaceMatcher raceMatcher = null;
 
-    public void getRaceData() {
+    public List<Race> getRaceData(BrowserComponent browser) {
 
-        BrowserComponent browser = browserFactoryService.newBrowser();
+        List<Race> races = new ArrayList<>();
 
         WebDriver driver = browser.getWebDriver();
 
@@ -57,13 +57,14 @@ public class GetRacesListService {
             String linkText = anchor.getText();
             String[] matches = raceMatcher.matchRaceTime(linkText);
             if (matches != null) {
+                races.add(new Race(linkText, href, new Date()));
                 logger.info("Link Text: {}",  linkText);
                 logger.info("Href: {}" , href);
                 logger.info("--------------------");
             }
         }
 
-        driver.quit();
+        return races;
 
     }
 

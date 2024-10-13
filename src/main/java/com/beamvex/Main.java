@@ -1,6 +1,9 @@
 package com.beamvex;
 
 import com.beamvex.retrieve.GetRacesListService;
+import com.beamvex.selenium.BrowserComponent;
+import com.beamvex.selenium.BrowserFactoryService;
+import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +13,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class Main implements CommandLineRunner {
+
+    @Autowired
+    private BrowserFactoryService browserFactoryService = null;
 
     @Autowired
     private GetRacesListService raceService;
@@ -25,6 +31,12 @@ public class Main implements CommandLineRunner {
     public void run(String... args) {
         logger.info("hellow");
 
-        raceService.getRaceData();
+        BrowserComponent browser = browserFactoryService.newBrowser();
+
+        WebDriver driver = browser.getWebDriver();
+
+        raceService.getRaceData(browser);
+
+        driver.quit();
     }
 }
