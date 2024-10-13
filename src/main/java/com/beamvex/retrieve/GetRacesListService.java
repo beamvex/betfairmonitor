@@ -2,7 +2,9 @@ package com.beamvex.retrieve;
 
 import com.beamvex.model.Race;
 import com.beamvex.selenium.BrowserComponent;
+import com.beamvex.utils.ExceptionService;
 import com.beamvex.utils.RaceMatcher;
+import com.beamvex.utils.TimeComvertorService;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -14,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
@@ -21,6 +24,12 @@ import java.util.List;
 
 @Service
 public class GetRacesListService {
+
+    @Autowired
+    private ExceptionService exceptionService;
+
+    @Autowired
+    private TimeComvertorService timeComvertorService;
 
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(GetRacesListService.class);
@@ -57,7 +66,11 @@ public class GetRacesListService {
             String linkText = anchor.getText();
             String[] matches = raceMatcher.matchRaceTime(linkText);
             if (matches != null) {
-                races.add(new Race(linkText, href, new Date()));
+                try {
+                    races.add(new Race(linkText, href, timeComvertorService.convertTimeToDate(linkText)));
+                } catch (ParseException e) {
+                    exceptionService.soften(e);
+                }
                 logger.debug("Link Text: {}",  linkText);
                 logger.debug("Href: {}" , href);
                 logger.debug("--------------------");
