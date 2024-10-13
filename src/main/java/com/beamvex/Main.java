@@ -13,6 +13,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.util.Comparator;
 import java.util.List;
 
 @SpringBootApplication
@@ -36,13 +37,14 @@ public class Main implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        logger.info("hellow");
 
         BrowserComponent browser = browserFactoryService.newBrowser();
 
         WebDriver driver = browser.getWebDriver();
 
         List<Race> races = raceService.getRaceData(browser);
+
+        races.sort(Comparator.comparing(Race::getDate));
 
         logger.info(jsonService.stringify(races));
 

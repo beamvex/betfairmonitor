@@ -56,7 +56,7 @@ public class GetRacesListService {
                 .executeScript("return document.readyState")).equals("complete"));
 
         // Get all anchor elements
-        List<WebElement> anchorElements = driver.findElements(By.tagName("a"));
+        List<WebElement> anchorElements = driver.findElements(By.cssSelector("a.race-link"));
 
         logger.info("Size {}", anchorElements.size());
 
