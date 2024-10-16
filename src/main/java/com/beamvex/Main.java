@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -42,9 +44,22 @@ public class Main implements CommandLineRunner {
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
-        SpringApplication.run(Main.class, args);
+        ApplicationContext context = SpringApplication.run(Main.class, args);
 
+        // Run indefinitely until 'q' is pressed
+        System.out.println("Application is running. Press 'q' to quit.");
 
+        Scanner reader = new Scanner(System.in);
+        while (true) {
+            String input = reader.nextLine();
+            if ("q".equalsIgnoreCase(input)) {
+                System.out.println("Quitting the application...");
+                break;
+            }
+        }
+
+        // Optionally, you can add any cleanup code here if needed
+        SpringApplication.exit(context);
     }
 
     @Override
@@ -60,13 +75,14 @@ public class Main implements CommandLineRunner {
 
         logger.info(jsonService.stringify(races));
 
-        for (Race race: races) {
+        for (Race race : races) {
             try {
                 jobSchedulerService.scheduleJob(MyJob.class, race.getDate(), race.getName(), "Job");
             } catch (SchedulerException e) {
                 throw new RuntimeException(e);
             }
         }
+
 
         //driver.quit();
     }

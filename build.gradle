@@ -41,4 +41,5 @@ tasks.named('test') {
 
 tasks.named("bootRun") {
     mainClass = 'com.beamvex.Main'
+    standardInput = System.in
 }
