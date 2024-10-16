@@ -1,7 +1,7 @@
 package com.beamvex.retrieve;
 
 import com.beamvex.model.Race;
-import com.beamvex.selenium.BrowserComponent;
+import com.beamvex.selenium.BrowserService;
 import com.beamvex.utils.ExceptionService;
 import com.beamvex.utils.RaceMatcher;
 import com.beamvex.utils.TimeComvertorService;
@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.text.ParseException;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 @Service
@@ -34,15 +33,17 @@ public class GetRacesListService {
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(GetRacesListService.class);
 
+    @Autowired
+    private BrowserService browserService;
 
     @Autowired
     private RaceMatcher raceMatcher = null;
 
-    public List<Race> getRaceData(BrowserComponent browser) {
+    public List<Race> getRaceData() {
 
         List<Race> races = new ArrayList<>();
 
-        WebDriver driver = browser.getWebDriver();
+        WebDriver driver = browserService.getWebDriver();
 
         // todo externalise this
         driver.get("https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339");

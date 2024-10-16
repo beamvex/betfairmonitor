@@ -4,9 +4,9 @@ import com.beamvex.model.Race;
 import com.beamvex.retrieve.GetRacesListService;
 import com.beamvex.scheduler.JobSchedulerService;
 import com.beamvex.scheduler.MyJob;
-import com.beamvex.selenium.BrowserComponent;
-import com.beamvex.selenium.BrowserFactoryService;
+import com.beamvex.selenium.BrowserService;
 import com.beamvex.utils.JSONService;
+import jakarta.annotation.PreDestroy;
 import org.openqa.selenium.WebDriver;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
@@ -16,11 +16,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.ConfigurableApplicationContext;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
@@ -33,9 +29,6 @@ public class Main implements CommandLineRunner {
 
     @Autowired
     private JSONService jsonService;
-
-    @Autowired
-    private BrowserFactoryService browserFactoryService = null;
 
     @Autowired
     private GetRacesListService raceService;
@@ -62,14 +55,25 @@ public class Main implements CommandLineRunner {
         SpringApplication.exit(context);
     }
 
+    @Autowired
+    private BrowserService browserService;
+
+    @PreDestroy
+    public void onExit() {
+        logger.info("###STOPing###");
+        try {
+            Thread.sleep(5 * 1000);
+        } catch (InterruptedException e) {
+            logger.error("", e);;
+        }
+        browserService.getWebDriver().quit();
+        logger.info("###STOP FROM THE LIFECYCLE###");
+    }
+
     @Override
     public void run(String... args) {
 
-        BrowserComponent browser = browserFactoryService.newBrowser();
-
-        WebDriver driver = browser.getWebDriver();
-
-        List<Race> races = raceService.getRaceData(browser);
+        List<Race> races = raceService.getRaceData();
 
         races.sort(Comparator.comparing(Race::getDate));
 
@@ -83,7 +87,5 @@ public class Main implements CommandLineRunner {
             }
         }
 
-
-        //driver.quit();
     }
 }
