@@ -2,10 +2,13 @@ package com.beamvex;
 
 import com.beamvex.model.Race;
 import com.beamvex.retrieve.GetRacesListService;
+import com.beamvex.scheduler.JobSchedulerService;
+import com.beamvex.scheduler.MyJob;
 import com.beamvex.selenium.BrowserComponent;
 import com.beamvex.selenium.BrowserFactoryService;
 import com.beamvex.utils.JSONService;
 import org.openqa.selenium.WebDriver;
+import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,11 +16,18 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Scanner;
 
 @SpringBootApplication
 public class Main implements CommandLineRunner {
+
+    @Autowired
+    private JobSchedulerService jobSchedulerService;
 
     @Autowired
     private JSONService jsonService;
@@ -33,6 +43,8 @@ public class Main implements CommandLineRunner {
 
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
+
+
     }
 
     @Override
@@ -48,6 +60,14 @@ public class Main implements CommandLineRunner {
 
         logger.info(jsonService.stringify(races));
 
-        driver.quit();
+        for (Race race: races) {
+            try {
+                jobSchedulerService.scheduleJob(MyJob.class, race.getDate(), race.getName(), "Job");
+            } catch (SchedulerException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        //driver.quit();
     }
 }
