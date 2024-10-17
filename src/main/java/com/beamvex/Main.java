@@ -81,7 +81,7 @@ public class Main implements CommandLineRunner {
 
         for (Race race : races) {
             try {
-                jobSchedulerService.scheduleJob(MyJob.class, race.getDate(), race.getName(), "Job");
+                jobSchedulerService.scheduleJob(MyJob.class, race.getDate(), race.getName(), "Job", race);
             } catch (SchedulerException e) {
                 throw new RuntimeException(e);
             }

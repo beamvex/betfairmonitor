@@ -1,5 +1,6 @@
 package com.beamvex.scheduler;
 
+import com.beamvex.model.Race;
 import org.quartz.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ public class JobSchedulerService {
     @Autowired
     private Scheduler scheduler;
 
-    public void scheduleJob(Class<? extends Job> jobClass, Date startTime, String jobName, String jobGroup) throws SchedulerException {
+    public void scheduleJob(Class<? extends Job> jobClass, Date startTime, String jobName, String jobGroup, Race race) throws SchedulerException {
         JobDetail jobDetail = JobBuilder.newJob(jobClass)
                 .withIdentity(jobName, jobGroup)
+                .usingJobData("race.url", race.getUrl())
+                .usingJobData("race.name", race.getName())
                 .build();
 
         Trigger trigger = TriggerBuilder.newTrigger()
