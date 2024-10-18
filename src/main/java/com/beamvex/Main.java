@@ -7,7 +7,9 @@ import com.beamvex.scheduler.MyJob;
 import com.beamvex.selenium.BrowserService;
 import com.beamvex.utils.JSONService;
 import jakarta.annotation.PreDestroy;
+import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WindowType;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +64,7 @@ public class Main implements CommandLineRunner {
     public void onExit() {
         logger.info("###STOPing###");
         try {
-            Thread.sleep(5 * 1000);
+            Thread.sleep(2 * 1000);
         } catch (InterruptedException e) {
             logger.error("", e);;
         }
@@ -76,6 +78,14 @@ public class Main implements CommandLineRunner {
         List<Race> races = raceService.getRaceData();
 
         races.sort(Comparator.comparing(Race::getDate));
+
+        WebDriver driver = browserService.getWebDriver();
+
+        int width = driver.manage().window().getSize().getWidth();
+
+        driver.switchTo().newWindow(WindowType.WINDOW);
+
+        driver.manage().window().setPosition(new Point(width, 0));
 
         logger.info(jsonService.stringify(races));
 
