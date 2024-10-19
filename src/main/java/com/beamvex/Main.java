@@ -87,6 +87,8 @@ public class Main implements CommandLineRunner {
 
         driver.manage().window().setPosition(new Point(width, 0));
 
+        driver.get("http://localhost:8080");
+
         logger.info(jsonService.stringify(races));
 
         for (Race race : races) {
