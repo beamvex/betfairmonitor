@@ -15,21 +15,22 @@ public class WindowManagerService {
     private BrowserService browserService;
 
     private String mainWindow;
+    private String utilWindow;
 
     public void init() {
+
+        switchToMain();
 
         WebDriver driver = browserService.getWebDriver();
 
         Set<String> windows = driver.getWindowHandles();
-
-        mainWindow = driver.getWindowHandle();
 
         int width = driver.manage().window().getSize().getWidth();
 
         driver.manage().window().setPosition(new Point(0, 0));
 
         if (windows.size() > 1) {
-            for (String handle: windows) {
+            for (String handle : windows) {
                 if (!handle.equals(mainWindow)) {
                     driver.switchTo().window(handle);
                     driver.close();
@@ -38,16 +39,40 @@ public class WindowManagerService {
             }
         }
 
-        driver.switchTo().window(mainWindow);
+        switchToMain();
 
-        String utilWindow = driver.switchTo().newWindow(WindowType.WINDOW).getWindowHandle();
+        utilWindow = driver.switchTo().newWindow(WindowType.WINDOW).getWindowHandle();
 
         driver.manage().window().setPosition(new Point(width, 0));
 
         driver.get("http://localhost:8080");
 
-        driver.switchTo().window(mainWindow);
+        switchToMain();
 
     }
+
+    public void switchToMain() {
+        WebDriver driver = browserService.getWebDriver();
+
+        if (null == mainWindow) {
+
+            mainWindow = driver.getWindowHandle();
+        } else {
+            driver.switchTo().window(mainWindow);
+        }
+
+    }
+
+    public void switchToUtil() {
+        WebDriver driver = browserService.getWebDriver();
+
+        if (null == utilWindow) {
+            throw new RuntimeException("not right");
+        } else {
+            driver.switchTo().window(utilWindow);
+        }
+
+    }
+
 
 }
