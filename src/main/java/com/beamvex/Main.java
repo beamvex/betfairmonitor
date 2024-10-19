@@ -41,20 +41,7 @@ public class Main implements CommandLineRunner {
     public static void main(String[] args) {
         ApplicationContext context = SpringApplication.run(Main.class, args);
 
-        // Run indefinitely until 'q' is pressed
-        System.out.println("Application is running. Press 'q' to quit.");
 
-        Scanner reader = new Scanner(System.in);
-        while (true) {
-            String input = reader.nextLine();
-            if ("q".equalsIgnoreCase(input)) {
-                System.out.println("Quitting the application...");
-                break;
-            }
-        }
-
-        // Optionally, you can add any cleanup code here if needed
-        SpringApplication.exit(context);
     }
 
     @Autowired
