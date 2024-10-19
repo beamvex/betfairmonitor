@@ -5,6 +5,7 @@ import com.beamvex.retrieve.GetRacesListService;
 import com.beamvex.scheduler.JobSchedulerService;
 import com.beamvex.scheduler.MyJob;
 import com.beamvex.selenium.BrowserService;
+import com.beamvex.selenium.WindowManagerService;
 import com.beamvex.utils.JSONService;
 import jakarta.annotation.PreDestroy;
 import org.openqa.selenium.Point;
@@ -35,6 +36,12 @@ public class Main implements CommandLineRunner {
     @Autowired
     private GetRacesListService raceService;
 
+    @Autowired
+    private WindowManagerService windowManagerService;
+
+    @Autowired
+    private BrowserService browserService;
+
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
 
@@ -43,9 +50,6 @@ public class Main implements CommandLineRunner {
 
 
     }
-
-    @Autowired
-    private BrowserService browserService;
 
     @PreDestroy
     public void onExit() {
@@ -62,19 +66,13 @@ public class Main implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
+        windowManagerService.init();
+
         List<Race> races = raceService.getRaceData();
 
         races.sort(Comparator.comparing(Race::getDate));
 
-        WebDriver driver = browserService.getWebDriver();
 
-        int width = driver.manage().window().getSize().getWidth();
-
-        driver.switchTo().newWindow(WindowType.WINDOW);
-
-        driver.manage().window().setPosition(new Point(width, 0));
-
-        driver.get("http://localhost:8080");
 
         logger.info(jsonService.stringify(races));
 
