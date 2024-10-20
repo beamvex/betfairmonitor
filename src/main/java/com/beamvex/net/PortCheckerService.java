@@ -16,6 +16,7 @@ public class PortCheckerService {
             socket.connect(socketAddress, timeout); // Attempt connection with timeout
             return true; // Connection successful, port is open
         } catch (IOException e) {
+            e.printStackTrace();
             return false; // Connection failed, port is closed or unreachable
         }
     }

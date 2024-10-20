@@ -1,5 +1,6 @@
 package com.beamvex.retrieve;
 
+import com.beamvex.Constants;
 import com.beamvex.model.Race;
 import com.beamvex.selenium.BrowserService;
 import com.beamvex.utils.ExceptionService;
@@ -24,15 +25,12 @@ import java.util.List;
 @Service
 public class GetRacesListService {
 
-    @Autowired
-    private ExceptionService exceptionService;
-
-    @Autowired
-    private TimeComvertorService timeComvertorService;
-
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(GetRacesListService.class);
-
+    @Autowired
+    private ExceptionService exceptionService;
+    @Autowired
+    private TimeComvertorService timeComvertorService;
     @Autowired
     private BrowserService browserService;
 
@@ -46,14 +44,14 @@ public class GetRacesListService {
         WebDriver driver = browserService.getWebDriver();
 
         // todo externalise this
-        driver.get("https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339");
+        driver.get(Constants.URL);
 
         // Wait for the page to fully load by waiting for the presence of a specific element
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("a.race-link")));
 
         // Optionally, you can wait for the document ready state to be 'complete'
-        wait.until(webDriver -> ( ((JavascriptExecutor) webDriver)
+        wait.until(webDriver -> (((JavascriptExecutor) webDriver)
                 .executeScript("return document.readyState")).equals("complete"));
 
         // Get all anchor elements
@@ -72,8 +70,8 @@ public class GetRacesListService {
                 } catch (ParseException e) {
                     exceptionService.soften(e);
                 }
-                logger.debug("Link Text: {}",  linkText);
-                logger.debug("Href: {}" , href);
+                logger.debug("Link Text: {}", linkText);
+                logger.debug("Href: {}", href);
                 logger.debug("--------------------");
             }
         }

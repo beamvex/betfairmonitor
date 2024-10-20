@@ -1,8 +1,11 @@
 package com.beamvex.selenium;
 
+import com.beamvex.Constants;
 import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WindowType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +13,9 @@ import java.util.Set;
 
 @Service
 public class WindowManagerService {
+
+    // Get the SLF4J logger interface, default Logback, a SLF4J implementation
+    private static final Logger logger = LoggerFactory.getLogger(WindowManagerService.class);
 
     @Autowired
     private BrowserService browserService;
@@ -19,35 +25,47 @@ public class WindowManagerService {
 
     public void init() {
 
-        switchToMain();
-
         WebDriver driver = browserService.getWebDriver();
 
         Set<String> windows = driver.getWindowHandles();
 
-        int width = driver.manage().window().getSize().getWidth();
+        int width = 0;
 
-        driver.manage().window().setPosition(new Point(0, 0));
+        for (String handle : windows) {
+            driver.switchTo().window(handle);
+            //
 
-        if (windows.size() > 1) {
-            for (String handle : windows) {
-                if (!handle.equals(mainWindow)) {
-                    driver.switchTo().window(handle);
-                    driver.close();
+            String current = driver.getCurrentUrl();
 
-                }
+            logger.error("checking {} and {}", handle, current);
+
+            if (Constants.URL.equals(current)) {
+                logger.error("found current");
+                mainWindow = handle;
+
+
+            } else if (Constants.DASH_URL.equals(current)) {
+                logger.error("found util");
+                utilWindow = handle;
+            } else {
+                logger.error("closing tab");
+                driver.close();
             }
         }
 
         switchToMain();
 
-        utilWindow = driver.switchTo().newWindow(WindowType.WINDOW).getWindowHandle();
+        width = driver.manage().window().getSize().getWidth();
 
+        if (null == utilWindow) {
+            utilWindow = driver.switchTo().newWindow(WindowType.WINDOW).getWindowHandle();
+        }
         driver.manage().window().setPosition(new Point(width, 0));
-
-        driver.get("http://localhost:8080");
+        driver.get(Constants.DASH_URL);
 
         switchToMain();
+
+        driver.manage().window().setPosition(new Point(0, 0));
 
     }
 
