@@ -1,5 +1,7 @@
 package com.beamvex.scheduler;
 
+import com.beamvex.selenium.Browser;
+import com.beamvex.selenium.BrowserFactoryService;
 import com.beamvex.selenium.BrowserService;
 import org.quartz.JobDataMap;
 import org.quartz.JobExecutionContext;
@@ -12,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class MyJob extends QuartzJobBean {
 
     @Autowired
-    private BrowserService browserService;
+    private BrowserFactoryService browserFactoryService;
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
@@ -23,7 +25,18 @@ public class MyJob extends QuartzJobBean {
         System.out.println("race.name=" + dataMap.get("race.name"));
         System.out.println("race.url=" + dataMap.get("race.url"));
 
-        System.out.println("title=" + browserService.getWebDriver().getTitle());
 
+        Browser browser = browserFactoryService.newBrowser();
+
+
+        browser.getWebDriver().get(dataMap.getString("race.url"));
+
+        try {
+            Thread.sleep(30000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        browser.getWebDriver().quit();;
     }
 }

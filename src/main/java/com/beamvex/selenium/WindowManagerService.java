@@ -31,25 +31,27 @@ public class WindowManagerService {
 
         int width = 0;
 
-        for (String handle : windows) {
-            driver.switchTo().window(handle);
-            //
+        if (windows.size() > 1) {
+            for (String handle : windows) {
+                driver.switchTo().window(handle);
+                //
 
-            String current = driver.getCurrentUrl();
+                String current = driver.getCurrentUrl();
 
-            logger.error("checking {} and {}", handle, current);
+                logger.error("checking {} and {}", handle, current);
 
-            if (Constants.URL.equals(current)) {
-                logger.error("found current");
-                mainWindow = handle;
+                if (Constants.URL.equals(current)) {
+                    logger.error("found current");
+                    mainWindow = handle;
 
 
-            } else if (Constants.DASH_URL.equals(current)) {
-                logger.error("found util");
-                utilWindow = handle;
-            } else {
-                logger.error("closing tab");
-                driver.close();
+                } else if (Constants.DASH_URL.equals(current)) {
+                    logger.error("found util");
+                    utilWindow = handle;
+                } else {
+                    logger.error("closing tab");
+                    driver.close();
+                }
             }
         }
 
