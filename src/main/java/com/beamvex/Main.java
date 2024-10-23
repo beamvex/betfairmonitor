@@ -1,14 +1,13 @@
 package com.beamvex;
 
-import com.beamvex.model.Race;
-import com.beamvex.repository.RaceRepository;
-import com.beamvex.retrieve.GetRacesListService;
+import com.beamvex.scheduler.GetRacesJob;
 import com.beamvex.scheduler.JobSchedulerService;
 import com.beamvex.scheduler.MyJob;
 import com.beamvex.selenium.BrowserService;
 import com.beamvex.selenium.WindowManagerService;
-import com.beamvex.utils.JSONService;
+import com.beamvex.utils.ExceptionService;
 import jakarta.annotation.PreDestroy;
+import org.quartz.JobDataMap;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,31 +17,26 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 
-import java.util.Comparator;
-import java.util.List;
+import java.util.Date;
 
 @SpringBootApplication
 public class Main implements CommandLineRunner {
 
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
+
     @Autowired
     private JobSchedulerService jobSchedulerService;
-    @Autowired
-    private JSONService jsonService;
-    @Autowired
-    private GetRacesListService raceService;
+
     @Autowired
     private WindowManagerService windowManagerService;
     @Autowired
     private BrowserService browserService;
     @Autowired
-    private RaceRepository raceRepository;
+    private ExceptionService exceptionService;
 
     public static void main(String[] args) {
         ApplicationContext context = SpringApplication.run(Main.class, args);
-
-
     }
 
     @PreDestroy
@@ -62,20 +56,16 @@ public class Main implements CommandLineRunner {
 
         windowManagerService.init();
 
-        List<Race> races = raceService.getRaceData();
+        try {
+            JobDataMap jobDataMap = new JobDataMap();
+            jobSchedulerService.scheduleJob(GetRacesJob.class, new Date(), "GetRaces", "Job", jobDataMap);
 
-        races.sort(Comparator.comparing(Race::getDate));
+            jobSchedulerService.scheduleJob(GetRacesJob.class, "0 23 8 * * ?", "GetRaces", "Job", jobDataMap);
 
+            jobSchedulerService.listSchedule();
 
-        logger.debug(jsonService.stringify(races));
-
-        for (Race race : races) {
-            raceRepository.save(race);
-            try {
-                jobSchedulerService.scheduleJob(MyJob.class, race.getDate(), race.getName(), "Job", race);
-            } catch (SchedulerException e) {
-                throw new RuntimeException(e);
-            }
+        } catch (SchedulerException e) {
+            exceptionService.soften(e);
         }
 
     }
