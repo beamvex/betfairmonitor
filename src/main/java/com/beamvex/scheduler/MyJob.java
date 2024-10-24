@@ -8,6 +8,7 @@ import com.beamvex.selenium.Browser;
 import com.beamvex.selenium.BrowserFactoryService;
 import com.beamvex.utils.ExceptionService;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -131,11 +132,16 @@ public class MyJob extends QuartzJobBean {
 
         while (!hasWinner) {
             // Print the href and text of each anchor element
-            for (WebElement runnerElement : runners) {
+            try {
+                for (WebElement runnerElement : runners) {
 
-                if (getRunnerData(raceUrl, runnerElement)) {
-                    hasWinner = true;
+                    if (getRunnerData(raceUrl, runnerElement)) {
+                        hasWinner = true;
+                    }
                 }
+            } catch (StaleElementReferenceException e) {
+                logger.error("Failed with stale element; continue till winner");
+                logger.debug("Failed with stale element; continue till winner", e);
             }
             if (!hasWinner) {
                 try {
