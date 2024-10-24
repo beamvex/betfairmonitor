@@ -1,6 +1,5 @@
 package com.beamvex.scheduler;
 
-import com.beamvex.Main;
 import com.beamvex.model.Race;
 import com.beamvex.repository.RaceRepository;
 import com.beamvex.retrieve.GetRacesListService;
@@ -16,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.stereotype.Component;
 
+import java.util.Calendar;
 import java.util.Comparator;
 import java.util.List;
 
@@ -52,7 +52,11 @@ public class GetRacesJob extends QuartzJobBean {
                 jobDataMap.put("race.url", race.getUrl());
                 jobDataMap.put("race.name", race.getName());
 
-                jobSchedulerService.scheduleJob(MyJob.class, race.getDate(), race.getName(), "Job", jobDataMap);
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(race.getDate());
+                cal.add(Calendar.MINUTE, -5);
+
+                jobSchedulerService.scheduleJob(MyJob.class, cal.getTime(), race.getName(), "Job", jobDataMap);
             } catch (SchedulerException e) {
                 exceptionService.soften(e);
             }
