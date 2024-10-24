@@ -1,6 +1,7 @@
 package com.beamvex;
 
 import com.beamvex.scheduler.GetRacesJob;
+import com.beamvex.scheduler.H2BackupJob;
 import com.beamvex.scheduler.JobSchedulerService;
 import com.beamvex.scheduler.MyJob;
 import com.beamvex.selenium.BrowserService;
@@ -64,23 +65,27 @@ public class Main implements CommandLineRunner {
         windowManagerService.init();
 
         try {
-        if(testmode) {
-            JobDataMap jobDataMap = new JobDataMap();
+            if (testmode) {
+                JobDataMap jobDataMap = new JobDataMap();
 
-            jobDataMap.put("race.url", testurl);
-            jobDataMap.put("race.name", "test job");
+                jobDataMap.put("race.url", testurl);
+                jobDataMap.put("race.name", "test job");
 
-            jobSchedulerService.scheduleJob(MyJob.class, new Date(), "GetRaces", "Job", jobDataMap);
+                jobSchedulerService.scheduleJob(MyJob.class, new Date(), "GetRaces", "Job", jobDataMap);
 
-        } else {
+            } else {
 
-            JobDataMap jobDataMap = new JobDataMap();
-            jobSchedulerService.scheduleJob(GetRacesJob.class, new Date(), "GetRaces", "Job", jobDataMap);
+                JobDataMap jobDataMap = new JobDataMap();
+                jobSchedulerService.scheduleJob(GetRacesJob.class, new Date(), "GetRaces", "Job", jobDataMap);
 
-            jobSchedulerService.scheduleJob(GetRacesJob.class, "0 23 8 * * ?", "GetRaces", "Job", jobDataMap);
+                jobSchedulerService.scheduleJob(GetRacesJob.class, "0 23 8 * * ?", "GetRaces", "Job", jobDataMap);
 
-            jobSchedulerService.listSchedule();
-        }
+                jobSchedulerService.scheduleJob(H2BackupJob.class, new Date(), "Backup", "Backup", jobDataMap);
+
+                jobSchedulerService.scheduleJob(H2BackupJob.class, "0 52 * * * ?", "Backup", "Backup", jobDataMap);
+
+                jobSchedulerService.listSchedule();
+            }
         } catch (SchedulerException e) {
             exceptionService.soften(e);
         }
