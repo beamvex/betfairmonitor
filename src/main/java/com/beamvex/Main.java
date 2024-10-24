@@ -12,6 +12,7 @@ import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -35,6 +36,12 @@ public class Main implements CommandLineRunner {
     @Autowired
     private ExceptionService exceptionService;
 
+    @Value("${com.beamvex.betfairmonitor.testmode}")
+    private boolean testmode;
+
+    @Value("${com.beamvex.betfairmonitor.testurl}")
+    private String testurl;
+
     public static void main(String[] args) {
         ApplicationContext context = SpringApplication.run(Main.class, args);
     }
@@ -57,13 +64,23 @@ public class Main implements CommandLineRunner {
         windowManagerService.init();
 
         try {
+        if(testmode) {
+            JobDataMap jobDataMap = new JobDataMap();
+
+            jobDataMap.put("race.url", testurl);
+            jobDataMap.put("race.name", "test job");
+
+            jobSchedulerService.scheduleJob(MyJob.class, new Date(), "GetRaces", "Job", jobDataMap);
+
+        } else {
+
             JobDataMap jobDataMap = new JobDataMap();
             jobSchedulerService.scheduleJob(GetRacesJob.class, new Date(), "GetRaces", "Job", jobDataMap);
 
             jobSchedulerService.scheduleJob(GetRacesJob.class, "0 23 8 * * ?", "GetRaces", "Job", jobDataMap);
 
             jobSchedulerService.listSchedule();
-
+        }
         } catch (SchedulerException e) {
             exceptionService.soften(e);
         }
