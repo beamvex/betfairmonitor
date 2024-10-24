@@ -63,21 +63,35 @@ public class MyJob extends QuartzJobBean {
             List<WebElement> buttons = priceButton.findElements(By.tagName("button"));
             if (!buttons.isEmpty()) {
                 WebElement button = buttons.getFirst();
-                boolean isBest = Boolean.parseBoolean(button.getAttribute("is-best-selection"));
+                String strIsBest = button.getAttribute("is-best-selection");
+                logger.debug("isBest: {}", strIsBest);
+                boolean isBest = Boolean.parseBoolean(strIsBest);
                 if ("back".equals(type) && isBest) {
-                    List<WebElement> labels = runnerElement.findElements(By.tagName("label"));
+                    List<WebElement> labels = button.findElements(By.tagName("label"));
                     double price = 0.0;
                     if (!labels.isEmpty()) {
-                        price = Double.parseDouble(labels.getFirst().getText());
-                    }
-                    double size = 0.0;
-                    if (labels.size() > 1) {
-                        size = Double.parseDouble(labels.get(1).getText().substring(1));
-                    }
-                    logger.debug("  Price: {} {}", price, size);
-                    RunnerDetails runnerDetails = new RunnerDetails(url, runnerName, LocalDateTime.now(), price, size);
+                        String priceText = labels.getFirst().getText();
+                        if (!priceText.isEmpty()) {
+                            price = Double.parseDouble(priceText);
 
-                    runnerDetailsRepository.save(runnerDetails);
+                            double size = 0.0;
+                            if (labels.size() > 1) {
+                                String sizeText = labels.get(1).getText();
+                                if (!sizeText.isEmpty()) {
+                                    size = Double.parseDouble(sizeText.substring(1));
+
+                                    logger.debug("  Price: {} {}", price, size);
+                                    RunnerDetails runnerDetails = new RunnerDetails(url, runnerName, LocalDateTime.now(), price, size);
+
+                                    runnerDetailsRepository.save(runnerDetails);
+                                }
+
+
+                            }
+                        }
+
+                    }
+
                 }
             }
 
