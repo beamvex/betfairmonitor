@@ -7,6 +7,9 @@ import org.quartz.JobExecutionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 @Component
 public class H2BackupJob implements Job {
 
@@ -15,16 +18,14 @@ public class H2BackupJob implements Job {
 
     @Override
     public void execute(JobExecutionContext context) throws JobExecutionException {
-        // Get the backup file path from job data
-        String backupFilePath = (String) context.getMergedJobDataMap().get("backupFilePath");
-        if (backupFilePath == null || backupFilePath.isEmpty()) {
-            backupFilePath = "./backup.zip"; // Default backup file path
-        }
+        
+        String dateTimeSuffix = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"));
+        String backupFilePath = String.format("%s/backup_%s.zip", ".", dateTimeSuffix);
 
         // Perform the backup
         h2BackupService.backupDatabase(backupFilePath);
 
-        String scriptBackupFilePath = "./backup.sql";
+        String scriptBackupFilePath = String.format("%s/backup_%s.sql", ".", dateTimeSuffix);
         h2BackupService.scriptBackupDatabase(scriptBackupFilePath);
     }
 }
