@@ -1,5 +1,6 @@
 package com.beamvex;
 
+import com.beamvex.analysis.AnalysisService;
 import com.beamvex.scheduler.GetRacesJob;
 import com.beamvex.scheduler.H2BackupJob;
 import com.beamvex.scheduler.JobSchedulerService;
@@ -27,6 +28,9 @@ public class Main implements CommandLineRunner {
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
     private static ApplicationContext context;
+
+    @Autowired
+    AnalysisService analysisService;
     @Autowired
     private JobSchedulerService jobSchedulerService;
     @Autowired
@@ -62,10 +66,10 @@ public class Main implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        windowManagerService.init();
-
         try {
             if (analysismode) {
+                analysisService.analyse();
+
 
             } else if (testmode) {
                 JobDataMap jobDataMap = new JobDataMap();
@@ -77,6 +81,7 @@ public class Main implements CommandLineRunner {
 
             } else {
 
+                windowManagerService.init();
 
                 JobDataMap jobDataMap = new JobDataMap();
                 jobSchedulerService.scheduleJob(GetRacesJob.class, new Date(), "GetRaces", "Job", jobDataMap);
