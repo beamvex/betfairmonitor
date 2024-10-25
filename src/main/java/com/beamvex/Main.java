@@ -26,25 +26,25 @@ public class Main implements CommandLineRunner {
 
     // Get the SLF4J logger interface, default Logback, a SLF4J implementation
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
-
+    private static ApplicationContext context;
     @Autowired
     private JobSchedulerService jobSchedulerService;
-
     @Autowired
     private WindowManagerService windowManagerService;
     @Autowired
     private BrowserService browserService;
     @Autowired
     private ExceptionService exceptionService;
-
+    @Value("${com.beamvex.betfairmonitor.analysismode}")
+    private boolean analysismode;
     @Value("${com.beamvex.betfairmonitor.testmode}")
     private boolean testmode;
-
     @Value("${com.beamvex.betfairmonitor.testurl}")
     private String testurl;
 
     public static void main(String[] args) {
-        ApplicationContext context = SpringApplication.run(Main.class, args);
+
+        context = SpringApplication.run(Main.class, args);
     }
 
     @PreDestroy
@@ -65,7 +65,9 @@ public class Main implements CommandLineRunner {
         windowManagerService.init();
 
         try {
-            if (testmode) {
+            if (analysismode) {
+
+            } else if (testmode) {
                 JobDataMap jobDataMap = new JobDataMap();
 
                 jobDataMap.put("race.url", testurl);
@@ -74,6 +76,7 @@ public class Main implements CommandLineRunner {
                 jobSchedulerService.scheduleJob(MyJob.class, new Date(), "GetRaces", "Job", jobDataMap);
 
             } else {
+
 
                 JobDataMap jobDataMap = new JobDataMap();
                 jobSchedulerService.scheduleJob(GetRacesJob.class, new Date(), "GetRaces", "Job", jobDataMap);
