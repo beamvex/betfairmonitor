@@ -18,6 +18,8 @@ public class H2BackupJob implements Job {
 
     @Override
     public void execute(JobExecutionContext context) throws JobExecutionException {
+
+        System.out.println("Running Backup Job");
         
         String dateTimeSuffix = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"));
         String backupFilePath = String.format("%s/backup_%s.zip", ".", dateTimeSuffix);
