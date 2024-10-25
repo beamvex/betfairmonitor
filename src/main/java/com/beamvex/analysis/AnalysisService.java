@@ -40,7 +40,7 @@ public class AnalysisService {
         int loserCount = 0;
 
         double win = 0.0;
-
+        double bank = 100.0;
         int loss = 0;
 
         for (Race race : races) {
@@ -49,7 +49,7 @@ public class AnalysisService {
             List<Runner> runners = runnerRepository.findByUrl(race.getUrl());
 
             if (!runners.isEmpty()) {
-                logger.info("race {}", race.getDate());
+                logger.debug("race {}", race.getDate());
 
                 Calendar cal = Calendar.getInstance();
 
@@ -83,13 +83,17 @@ public class AnalysisService {
 
                 if (null != highest) {
                     logger.debug("runner {}", highest.getRunnerName());
+
                     if (winner != null && winner.getRunnerName().equals(highest.getRunnerName())) {
-                        logger.info("WINNER!!! {} {}", highest.getRunnerName(), highest.getPrice());
+
                         winnerCount++;
                         win += highest.getPrice() - 1;
+                        bank += highest.getPrice() - 1;
+                        logger.info("WINNER!!! {} {} {} £{}", race.getDate(), highest.getRunnerName(), highest.getPrice(), bank);
                     } else {
                         loserCount++;
                         loss -= 1;
+                        bank--;
                     }
                 }
             }
