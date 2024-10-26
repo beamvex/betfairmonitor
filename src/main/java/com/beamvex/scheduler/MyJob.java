@@ -167,7 +167,9 @@ public class MyJob extends QuartzJobBean {
             isWinner = winner.getText().equals("Winner");
             runner.setWinner(isWinner);
 
-            if (winner.getText().equals("Vacant Trap")) {
+            if (isWinner) {
+                isFinished = true;
+            } else if (winner.getText().equals("Vacant Trap")) {
                 isFinished = true;
             }
 
