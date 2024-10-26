@@ -128,22 +128,23 @@ public class MyJob extends QuartzJobBean {
 
         List<WebElement> runners = driver.findElements(By.cssSelector("tr.runner-line"));
 
-        boolean hasWinner = false;
+        boolean hasFinished = false;
 
-        while (!hasWinner) {
+
+        while (!hasFinished) {
             // Print the href and text of each anchor element
             try {
                 for (WebElement runnerElement : runners) {
 
                     if (getRunnerData(raceUrl, runnerElement)) {
-                        hasWinner = true;
+                        hasFinished = true;
                     }
                 }
             } catch (StaleElementReferenceException e) {
                 logger.error("Failed with stale element; continue till winner");
                 logger.debug("Failed with stale element; continue till winner", e);
             }
-            if (!hasWinner) {
+            if (!hasFinished) {
                 try {
                     Thread.sleep(10000);
                 } catch (InterruptedException e) {
@@ -158,16 +159,23 @@ public class MyJob extends QuartzJobBean {
 
         Runner runner = new Runner(raceUrl, runnerName);
 
-        boolean isWinner = false;
+        boolean isFinished = false;
+
         if (!runnerElement.findElements(By.cssSelector("div.runner-winner-label")).isEmpty()) {
             WebElement winner = runnerElement.findElement(By.cssSelector("div.runner-winner-label"));
+            boolean isWinner = false;
             isWinner = winner.getText().equals("Winner");
             runner.setWinner(isWinner);
+
+            if (winner.getText().equals("Vacant Trap")) {
+                isFinished = true;
+            }
+
         }
         runnerRepository.save(runner);
 
         getPriceData(runnerElement, raceUrl, runnerName);
 
-        return isWinner;
+        return isFinished;
     }
 }

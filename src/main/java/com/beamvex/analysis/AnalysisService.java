@@ -45,7 +45,6 @@ public class AnalysisService {
 
         for (Race race : races) {
 
-
             List<Runner> runners = runnerRepository.findByUrl(race.getUrl());
 
             if (!runners.isEmpty()) {
@@ -100,7 +99,7 @@ public class AnalysisService {
 
         }
 
-        logger.info("Winners {} v {} £{} £{}", winnerCount, loserCount, win, loss);
+        logger.info("Winners {} v {} £{} £{} {}", winnerCount, loserCount, win, loss, bank);
 
     }
 }
