@@ -1,5 +1,6 @@
 package com.beamvex.analysis;
 
+import com.beamvex.model.GameResult;
 import com.beamvex.model.Race;
 import com.beamvex.model.Runner;
 import com.beamvex.model.RunnerDetails;
@@ -11,8 +12,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -36,14 +39,30 @@ public class AnalysisService {
 
         List<Race> races = raceRepository.findAll();
 
-        int winnerCount = 0;
-        int loserCount = 0;
+        GameResult overall = new GameResult();
 
-        double win = 0.0;
-        double bank = 100.0;
-        int loss = 0;
+        List<GameResult> dates = new ArrayList<>();
+
+        overall.setBank(100);
+
+        GameResult current = new GameResult();
+
+        current.setBank(overall.getBank());
+
+        LocalDate lastDate = races.getFirst().getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        current.setDate(lastDate);
 
         for (Race race : races) {
+
+            LocalDate currentDate = race.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            if (lastDate.isBefore(currentDate)) {
+                dates.add(current);
+                lastDate = currentDate;
+                current = new GameResult();
+                current.setDate(currentDate);
+                current.setBank(overall.getBank());
+            }
 
             List<Runner> runners = runnerRepository.findByUrl(race.getUrl());
 
@@ -85,21 +104,37 @@ public class AnalysisService {
 
                     if (winner != null && winner.getRunnerName().equals(highest.getRunnerName())) {
 
-                        winnerCount++;
-                        win += highest.getPrice() - 1;
-                        bank += highest.getPrice() - 1;
-                        logger.info("WINNER!!! {} {} {} £{}", race.getDate(), highest.getRunnerName(), highest.getPrice(), bank);
+                        overall.addWinnerCount();
+                        overall.incrementWin(highest.getPrice() - 1);
+                        overall.incrementBank(highest.getPrice() - 1);
+
+                        current.addWinnerCount();
+                        current.incrementWin(highest.getPrice() - 1);
+                        current.incrementBank(highest.getPrice() - 1);
+
+                        logger.info("WINNER!!! {} {} {} £{}", race.getDate(), highest.getRunnerName(), highest.getPrice(), overall.getBank());
                     } else {
-                        loserCount++;
-                        loss -= 1;
-                        bank--;
+                        overall.addLoserCount();
+                        overall.incrementLoss(1);
+                        overall.incrementBank(-1);
+
+                        current.addLoserCount();
+                        current.incrementLoss(1);
+                        current.incrementBank(-1);
                     }
                 }
             }
 
         }
 
-        logger.info("Winners {} v {} £{} £{} {}", winnerCount, loserCount, win, loss, bank);
+        dates.add(current);
+
+        for (GameResult res : dates) {
+            logger.info("Date: {} Winners {} v {} £{} £{} {}", res.getDate(), res.getWinnerCount(), res.getLoserCount(), res.getWin(), res.getLoss(), res.getBank());
+
+        }
+
+        logger.info("Winners {} v {} £{} £{} {}", overall.getWinnerCount(), overall.getLoserCount(), overall.getWin(), overall.getLoss(), overall.getBank());
 
     }
 }
