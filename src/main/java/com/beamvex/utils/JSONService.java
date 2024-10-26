@@ -16,6 +16,7 @@ public class JSONService {
             // Convert to JSON string using Jackson
             ObjectMapper objectMapper = new ObjectMapper();
 
+            objectMapper.findAndRegisterModules();
 
             // Print the JSON string
             return (objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(myObject));

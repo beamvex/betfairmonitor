@@ -1,9 +1,6 @@
 package com.beamvex.analysis;
 
-import com.beamvex.model.GameResult;
-import com.beamvex.model.Race;
-import com.beamvex.model.Runner;
-import com.beamvex.model.RunnerDetails;
+import com.beamvex.model.*;
 import com.beamvex.repository.RaceRepository;
 import com.beamvex.repository.RunnerDetailsRepository;
 import com.beamvex.repository.RunnerRepository;
@@ -15,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -35,13 +31,15 @@ public class AnalysisService {
     RunnerDetailsRepository runnerDetailsRepository;
 
 
-    public void analyse() {
+    public AnalysisResult analyse() {
+
+        AnalysisResult result = new AnalysisResult();
 
         List<Race> races = raceRepository.findAll();
 
         GameResult overall = new GameResult();
 
-        List<GameResult> dates = new ArrayList<>();
+        List<GameResult> dates = result.getResults();
 
         overall.setBank(100);
 
@@ -135,6 +133,10 @@ public class AnalysisService {
         }
 
         logger.info("Winners {} v {} £{} £{} {}", overall.getWinnerCount(), overall.getLoserCount(), overall.getWin(), overall.getLoss(), overall.getBank());
+
+        result.setOverall(overall);
+
+        return result;
 
     }
 }
