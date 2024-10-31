@@ -10,6 +10,6 @@ import java.util.Date;
 public interface RaceResultRepository extends JpaRepository<RaceResult, String> {
 
     // Custom finder method to retrieve races after a specific date
-    Page<RaceResult> findByDateAfterByDateDesc(Date date, Pageable pageable);
+    Page<RaceResult> findByDateAfterOrderByDateDesc(Date date, Pageable pageable);
 
 }

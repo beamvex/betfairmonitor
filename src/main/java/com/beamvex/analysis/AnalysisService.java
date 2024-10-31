@@ -46,7 +46,7 @@ public class AnalysisService {
 
         Pageable pageable = PageRequest.of(1, 10);
 
-        Page<RaceResult> results = raceResultRepository.findByDateAfterByDateDesc(start, pageable);
+        Page<RaceResult> results = raceResultRepository.findByDateAfterOrderByDateDesc(start, pageable);
 
         if (!results.isEmpty()) {
             start = results.getContent().getFirst().getDate();
