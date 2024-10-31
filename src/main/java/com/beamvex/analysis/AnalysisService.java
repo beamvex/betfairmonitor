@@ -2,17 +2,22 @@ package com.beamvex.analysis;
 
 import com.beamvex.model.*;
 import com.beamvex.repository.RaceRepository;
+import com.beamvex.repository.RaceResultRepository;
 import com.beamvex.repository.RunnerDetailsRepository;
 import com.beamvex.repository.RunnerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -30,10 +35,22 @@ public class AnalysisService {
     @Autowired
     RunnerDetailsRepository runnerDetailsRepository;
 
+    @Autowired
+    RaceResultRepository raceResultRepository;
 
     public AnalysisResult analyse() {
 
+        Date start = new Date(0L);
+
         AnalysisResult result = new AnalysisResult();
+
+        Pageable pageable = PageRequest.of(1, 10);
+
+        Page<RaceResult> results = raceResultRepository.findByDateAfterByDateDesc(start, pageable);
+
+        if (!results.isEmpty()) {
+            start = results.getContent().getFirst().getDate();
+        }
 
         List<Race> races = raceRepository.findAll();
 
