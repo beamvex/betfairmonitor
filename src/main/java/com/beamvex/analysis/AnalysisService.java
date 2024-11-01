@@ -56,6 +56,13 @@ public class AnalysisService {
 
         AnalysisResult result = new AnalysisResult();
 
+        calcRaceDate();
+
+        return result;
+
+    }
+
+    private void calcRaceDate() {
         Date start = new Date(0L);
 
         List<Race> races = getRaces(start);
@@ -73,9 +80,6 @@ public class AnalysisService {
             }
 
         }
-
-        return result;
-
     }
 
     private void determineWinLoss(Race race, WinnerAndHighest winnerAndHighest) {
@@ -88,7 +92,7 @@ public class AnalysisService {
                 RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice() - 1, true);
                 raceResultRepository.save(raceResult);
             } else {
-                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice() - 1, true);
+                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), -1, false);
                 raceResultRepository.save(raceResult);
             }
         }
