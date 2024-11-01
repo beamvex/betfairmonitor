@@ -10,17 +10,21 @@ import java.util.Date;
 @Table(name = "raceResult")
 public class RaceResult {
 
-    private final Date date;
-    private final String name;
+    private Date date;
+
+    private String name;
 
     @Id
-    private final String url;
+    private String url;
 
-    private final String winner;
+    private String winner;
 
-    private final double price;
+    private double price;
 
-    private final boolean didWin;
+    private boolean didWin;
+
+    public RaceResult() {
+    }
 
     public RaceResult(Date date, String name, String url, String winner, double price, boolean didWin) {
         this.date = date;
@@ -35,23 +39,47 @@ public class RaceResult {
         return price;
     }
 
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
     public String getWinner() {
         return winner;
+    }
+
+    public void setWinner(String winner) {
+        this.winner = winner;
     }
 
     public String getUrl() {
         return url;
     }
 
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
     public String getName() {
         return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public boolean isDidWin() {
         return didWin;
     }
 
+    public void setDidWin(boolean didWin) {
+        this.didWin = didWin;
+    }
+
     public Date getDate() {
         return date;
+    }
+
+    public void setDate(Date date) {
+        this.date = date;
     }
 }

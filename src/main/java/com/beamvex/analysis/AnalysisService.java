@@ -52,7 +52,7 @@ public class AnalysisService {
             start = results.getContent().getFirst().getDate();
         }
 
-        List<Race> races = raceRepository.findAll();
+        List<Race> races = raceRepository.findByDateAfterOrderByDateDesc(start);
 
         GameResult overall = new GameResult();
 
@@ -114,10 +114,10 @@ public class AnalysisService {
 
                 }
 
-                if (null != highest) {
+                if (null != highest && winner != null) {
                     logger.debug("runner {}", highest.getRunnerName());
 
-                    if (winner != null && winner.getRunnerName().equals(highest.getRunnerName())) {
+                    if (winner.getRunnerName().equals(highest.getRunnerName())) {
 
                         overall.addWinnerCount();
                         overall.incrementWin(highest.getPrice() - 1);
@@ -128,6 +128,8 @@ public class AnalysisService {
                         current.incrementBank(highest.getPrice() - 1);
 
                         logger.info("WINNER!!! {} {} {} £{}", race.getDate(), highest.getRunnerName(), highest.getPrice(), overall.getBank());
+                        RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winner.getRunnerName(), highest.getPrice() - 1, true);
+                        raceResultRepository.save(raceResult);
                     } else {
                         overall.addLoserCount();
                         overall.incrementLoss(1);
@@ -136,6 +138,8 @@ public class AnalysisService {
                         current.addLoserCount();
                         current.incrementLoss(1);
                         current.incrementBank(-1);
+                        RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winner.getRunnerName(), highest.getPrice() - 1, true);
+                        raceResultRepository.save(raceResult);
                     }
                 }
             }
