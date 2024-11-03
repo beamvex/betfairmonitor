@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
@@ -46,23 +47,74 @@ public class AnalysisService {
 
         cal.add(Calendar.MINUTE, -1);
 
-        LocalDateTime maxDate = cal.getTime().toInstant()
+        return cal.getTime().toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
-        return maxDate;
     }
 
     public AnalysisResult analyse() {
 
+        calcRaceData();
+
+        return analyseData();
+
+    }
+
+    private AnalysisResult analyseData() {
+
         AnalysisResult result = new AnalysisResult();
 
-        calcRaceDate();
+        Pageable pageable = PageRequest.of(0, 100);
+
+        Page<RaceResult> recentResults = raceResultRepository.findByDateAfterOrderByDateDesc(new Date(0L), pageable);
+
+        result.getRaceResults().addAll(recentResults.getContent());
+
+        List<RaceResult> raceResults = raceResultRepository.findByDateAfterOrderByDateAsc(new Date(0L));
+
+        result.setOverall(new GameResult());
+
+        GameResult current = null;
+
+        for (RaceResult race : raceResults) {
+
+            LocalDate date = race.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            logger.debug("{}", date);
+
+            if (current == null || (current.getDate().isBefore(date))) {
+
+                current = new GameResult();
+                current.setDate(date);
+                result.getResults().add(current);
+            }
+
+            if (race.isDidWin()) {
+                result.getOverall().addWinnerCount();
+                result.getOverall().incrementWin(race.getPrice() - 1);
+                result.getOverall().incrementBank(race.getPrice() - 1);
+
+                current.addWinnerCount();
+                current.incrementWin(race.getPrice() - 1);
+                current.incrementBank(race.getPrice() - 1);
+            } else {
+                result.getOverall().addLoserCount();
+                result.getOverall().incrementLoss(-1);
+                result.getOverall().incrementBank(-1);
+
+                current.addLoserCount();
+                current.incrementLoss(-1);
+                current.incrementBank(-1);
+            }
+
+
+        }
 
         return result;
 
     }
 
-    private void calcRaceDate() {
+    private void calcRaceData() {
         Date start = new Date(0L);
 
         List<Race> races = getRaces(start);
@@ -89,7 +141,7 @@ public class AnalysisService {
             if (winnerAndHighest.winner().getRunnerName().equals(winnerAndHighest.highest().getRunnerName())) {
 
                 logger.debug("WINNER!!! {} {} {}", race.getDate(), winnerAndHighest.highest().getRunnerName(), winnerAndHighest.highest().getPrice());
-                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice() - 1, true);
+                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice(), true);
                 raceResultRepository.save(raceResult);
             } else {
                 RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), -1, false);
@@ -122,7 +174,7 @@ public class AnalysisService {
     }
 
     private List<Race> getRaces(Date start) {
-        Pageable pageable = PageRequest.of(1, 10);
+        Pageable pageable = PageRequest.of(0, 10);
 
         Page<RaceResult> results = raceResultRepository.findByDateAfterOrderByDateDesc(start, pageable);
 

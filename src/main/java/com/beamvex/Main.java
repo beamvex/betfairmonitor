@@ -1,6 +1,7 @@
 package com.beamvex;
 
 import com.beamvex.analysis.AnalysisService;
+import com.beamvex.repository.RaceResultRepository;
 import com.beamvex.scheduler.GetRacesJob;
 import com.beamvex.scheduler.H2BackupJob;
 import com.beamvex.scheduler.JobSchedulerService;
@@ -31,6 +32,8 @@ public class Main implements CommandLineRunner {
 
     @Autowired
     AnalysisService analysisService;
+    @Autowired
+    RaceResultRepository raceResultRepository;
     @Autowired
     private JobSchedulerService jobSchedulerService;
     @Autowired
@@ -68,6 +71,8 @@ public class Main implements CommandLineRunner {
 
         try {
             if (analysismode) {
+
+                raceResultRepository.deleteAll();
                 analysisService.analyse();
 
 
