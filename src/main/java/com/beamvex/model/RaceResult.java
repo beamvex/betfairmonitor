@@ -21,18 +21,21 @@ public class RaceResult {
 
     private double price;
 
+    private double profit;
+
     private boolean didWin;
 
     public RaceResult() {
     }
 
-    public RaceResult(Date date, String name, String url, String winner, double price, boolean didWin) {
+    public RaceResult(Date date, String name, String url, String winner, double price, boolean didWin, double profit) {
         this.date = date;
         this.name = name;
         this.url = url;
         this.winner = winner;
         this.price = price;
         this.didWin = didWin;
+        this.profit = profit;
     }
 
     public double getPrice() {
@@ -81,5 +84,13 @@ public class RaceResult {
 
     public void setDate(Date date) {
         this.date = date;
+    }
+
+    public double getProfit() {
+        return profit;
+    }
+
+    public void setProfit(double profit) {
+        this.profit = profit;
     }
 }

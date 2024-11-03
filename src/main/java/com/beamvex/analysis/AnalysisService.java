@@ -141,10 +141,10 @@ public class AnalysisService {
             if (winnerAndHighest.winner().getRunnerName().equals(winnerAndHighest.highest().getRunnerName())) {
 
                 logger.debug("WINNER!!! {} {} {}", race.getDate(), winnerAndHighest.highest().getRunnerName(), winnerAndHighest.highest().getPrice());
-                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice(), true);
+                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice(), true, winnerAndHighest.highest().getPrice() - 1);
                 raceResultRepository.save(raceResult);
             } else {
-                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), -1, false);
+                RaceResult raceResult = new RaceResult(race.getDate(), race.getName(), race.getUrl(), winnerAndHighest.winner().getRunnerName(), winnerAndHighest.highest().getPrice(), false, -1);
                 raceResultRepository.save(raceResult);
             }
         }
