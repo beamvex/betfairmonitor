@@ -437,6 +437,43 @@
                 </div>
             </div>
 
+            <div class="container">
+                <div class="row gx-2">
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <p class="card-text"><h3 id="bank-amount">£143.00</h3> </p>
+                                <h5 class="card-title">Bank</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <p class="card-text"><h3 id="winners-today">5</h3> </p>
+                                <h5 class="card-title">Winners</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <p class="card-text"><h3 id="losers-today">89</h3> </p>
+                                <h5 class="card-title">Losers</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <p class="card-text"><h3 id="profit-today">£3.50</h3></p>
+                                <h5 class="card-title">Profit</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <canvas class="my-4 w-100" height="380" id="myChart" width="900"></canvas>
 
             <h2>Recent Race Results</h2>
@@ -502,6 +539,43 @@
         });
     }
 
+    function getData() {
+
+    const url = '/api/analysis'; // Replace with your API endpoint
+
+    fetch(url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Network response was not ok: ${response.statusText}`);
+        }
+        return response.json(); // Assuming the API returns JSON data
+      })
+      .then(data => {
+        console.log(data); // Process the data from the API
+
+        populateTable(data.raceResults);
+
+        const today = data.results.at(-1);
+
+        const bank = document.querySelector('#bank-amount');
+        bank.innerText = `£${data.overall.bank.toFixed(2)}`;
+
+        const winners = document.querySelector('#winners-today');
+        winners.innerText = `${today.winnerCount}`;
+
+        const losers = document.querySelector('#losers-today');
+        losers.innerText = `${today.loserCount}`;
+
+        const profit = document.querySelector('#profit-today');
+        profit.innerText = `£${today.bank.toFixed(2)}`;
+
+      })
+      .catch(error => {
+        console.error('There was a problem with the fetch operation:', error);
+      });
+
+    }
+
 
         /* globals Chart:false */
 
@@ -552,24 +626,7 @@
         }
       })
 
-      const url = '/api/analysis'; // Replace with your API endpoint
-
-    fetch(url)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`Network response was not ok: ${response.statusText}`);
-        }
-        return response.json(); // Assuming the API returns JSON data
-      })
-      .then(data => {
-        console.log(data); // Process the data from the API
-
-        populateTable(data.raceResults);
-
-      })
-      .catch(error => {
-        console.error('There was a problem with the fetch operation:', error);
-      });
+      getData();
 
     })()
 </script>
