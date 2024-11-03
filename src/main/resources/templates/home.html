@@ -261,7 +261,7 @@
 </svg>
 
 <header class="navbar sticky-top bg-dark flex-md-nowrap p-0 shadow" data-bs-theme="dark">
-    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6 text-white" href="#">Company name</a>
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6 text-white" href="#">Betfair Monitor</a>
 
     <ul class="navbar-nav flex-row d-md-none">
         <li class="nav-item text-nowrap">
@@ -295,7 +295,7 @@
             <div aria-labelledby="sidebarMenuLabel" class="offcanvas-md offcanvas-end bg-body-tertiary" id="sidebarMenu"
                  tabindex="-1">
                 <div class="offcanvas-header">
-                    <h5 class="offcanvas-title" id="sidebarMenuLabel">Company name</h5>
+                    <h5 class="offcanvas-title" id="sidebarMenuLabel">Betfair Monitor</h5>
                     <button aria-label="Close" class="btn-close" data-bs-dismiss="offcanvas"
                             data-bs-target="#sidebarMenu"
                             type="button"></button>
@@ -539,6 +539,57 @@
         });
     }
 
+    function updateGraph(data) {
+
+        const labels = [];
+        const d1 = [];
+
+        let bank = 0;
+
+        data.results.forEach(res => {
+            labels.push(res.date);
+            bank += res.bank;
+            d1.push(bank);
+        });
+
+
+    // Graphs
+      const ctx = document.getElementById('myChart')
+
+      let chartStatus = Chart.getChart("myChart"); // <canvas> id
+if (chartStatus != undefined) {
+  chartStatus.destroy();
+}
+
+      // eslint-disable-next-line no-unused-vars
+      const myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data: d1,
+            lineTension: 0,
+            backgroundColor: 'transparent',
+            borderColor: '#007bff',
+            borderWidth: 4,
+            pointBackgroundColor: '#007bff'
+          }]
+        },
+        options: {
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              boxPadding: 3
+            }
+          }
+        }
+      })
+
+
+    }
+
     function getData() {
 
     const url = '/api/analysis'; // Replace with your API endpoint
@@ -569,6 +620,8 @@
         const profit = document.querySelector('#profit-today');
         profit.innerText = `£${today.bank.toFixed(2)}`;
 
+        updateGraph(data);
+
       })
       .catch(error => {
         console.error('There was a problem with the fetch operation:', error);
@@ -577,56 +630,17 @@
     }
 
 
+
+
         /* globals Chart:false */
 
     (() => {
       'use strict'
 
-      // Graphs
-      const ctx = document.getElementById('myChart')
-      // eslint-disable-next-line no-unused-vars
-      const myChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: [
-            'Sunday',
-            'Monday',
-            'Tuesday',
-            'Wednesday',
-            'Thursday',
-            'Friday',
-            'Saturday'
-          ],
-          datasets: [{
-            data: [
-              15339,
-              21345,
-              18483,
-              24003,
-              23489,
-              24092,
-              12034
-            ],
-            lineTension: 0,
-            backgroundColor: 'transparent',
-            borderColor: '#007bff',
-            borderWidth: 4,
-            pointBackgroundColor: '#007bff'
-          }]
-        },
-        options: {
-          plugins: {
-            legend: {
-              display: false
-            },
-            tooltip: {
-              boxPadding: 3
-            }
-          }
-        }
-      })
 
       getData();
+
+      setInterval(getData, 60000);
 
     })()
 </script>
